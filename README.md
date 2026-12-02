@@ -16,7 +16,7 @@ share a reference clock.
 
 ## Verification results
 
-All **42 checks** passed in the recorded run. The proofs establish
+All **40 checks** passed in the recorded run. The proofs establish
 cross-round agreement and equality of the environment's output
 distributions for any finite activation budget in the modeled port
 executions. They also bound the relay simulator's overhead and establish
