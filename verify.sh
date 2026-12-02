@@ -24,6 +24,18 @@ printf '%s\n' 'PASS EasyCrypt: weighted inclusion-exclusion, strict intersection
 "$easycrypt" compile -script -no-eco SingleRound.ec
 printf '%s\n' 'PASS EasyCrypt: single honest precommit, authenticated delivery, certified decisions, same-round agreement, replay idempotence'
 
+"$ucdsl" -I "$dsl_dir/prelude" -I "$dsl_dir/common" -units TendermintRound.uc
+printf '%s\n' 'PASS EasyUC: original same-round model passes type and unit checking'
+"$ucdsl" -I "$dsl_dir/prelude" -I "$dsl_dir/common" -batch demo.uci
+assertions=$(awk '/^assert / { n++ } END { print n+0 }' demo.uci)
+printf 'PASS EasyUC: original same-round demo, %s interpreter assertions\n' "$assertions"
+printf '%s\n' \
+  '  Voters: weights (3,2,2,2); Byzantine voter 3; quorum weight > 6.' \
+  '  Honest node 1: weight 3 before and after a replay; weight 5 is insufficient; weight 7 enables Decide(1,42).' \
+  '  Honest nodes 0 and 2 also emit Decide for block 42 (certificate weights 9 and 7).' \
+  '  Byzantine equivocation is accepted under its own identity; unpublished delivery and repeat honest precommit are rejected.'
+
+
 "$easycrypt" compile -script -no-eco RoundSimulation.ec
 printf '%s\n' 'PASS EasyCrypt: real/ideal single-step equivalence and adaptive single-round transcript and view-distribution equality'
 printf '%s\n' '  Weighted same-round agreement proves the ideal decision guard cannot suppress a legal real decision.'
