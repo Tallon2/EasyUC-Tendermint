@@ -18,7 +18,7 @@ adversarial IdealControl {
 }
 
 (* The two machines call separately defined transitions from RoundSimulation.ec.
-   The activation uses the scheduler's node and stage. The remaining tuple
+   The activation uses the scheduler's node and action code. The remaining tuple
    fields are ignored on this path. *)
 functionality RealRound implements Client Scheduler {
   party Validators serves Client.D Scheduler.A {

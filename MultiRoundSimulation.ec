@@ -25,7 +25,7 @@ op command_event (c : mr_config) (s : mr_history) (cmd : multi_command) : mr_eve
 
 (* Notice tags: 0 rejected, 1 published, 2 delivered, 3 client decision,
    4 startup, 5 entered a round, 6 recognized a PoLC. Bookkeeping notices
-   5 and 6 are explicit in this phase's diagnostic scheduler interface. *)
+   5 and 6 are explicit in the diagnostic scheduler interface. *)
 type multi_notice = int * int * int * int * int * int.
 op multi_ready : multi_notice = (4,0,0,0,0,0).
 op multi_reject : multi_notice = (0,0,0,0,0,0).

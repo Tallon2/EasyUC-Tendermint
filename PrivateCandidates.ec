@@ -92,7 +92,7 @@ lemma on_accept_receipt_is_to_scheduler ['w 'z 'a 'x 'm] (wire : 'w addressed_st
   (AdvActor,WireReply (Wrapped (CandidateReceipt sid h p k))).
 proof. by move=> receipt; rewrite /= receipt. qed.
 
-(* The Stage 5 theorem now quantifies over programs that can submit fresh
+(* The context equivalence theorem covers programs that can submit fresh
    private inputs, because SubmitAt is a constructor of the env wire port. *)
 lemma private_input_gexec ['t 'm 'z 'a 'x] (coins : 't distr)
     (initialize : 't -> 'z * 'a * (int -> 'x))

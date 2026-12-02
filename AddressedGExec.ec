@@ -334,7 +334,7 @@ by rewrite found -eq.
 qed.
 
 (* A rejected outer command or a pure forwarding action leaves the core
-   state unchanged. Valid ID delivery becomes the corresponding stage-3
+   state unchanged. Valid ID delivery becomes the corresponding shared-clock
    command and uses its resulting state exactly. *)
 lemma address_projection ['a] (core : 'a global_state -> global_command -> 'a global_state * shared_notice)
     (s : 'a addressed_state) x :

@@ -61,7 +61,7 @@ PASS EasyCrypt: 12 external turns over 36 dispatch steps in each world, with mat
 PASS EasyCrypt: priced simulator erasure, one A call per adversarial activation, and linear frame-copy overhead
 PASS EasyCrypt: history and queue growth, selector length, channel appends, and bounded local resource charges
 PASS EasyCrypt: costed GEXEC projects to the real output distribution and the stated cost families have polynomial bounds
-PASS EasyCrypt: stage-8 replay produces true and records three charged adversarial activations
+PASS EasyCrypt: simulator-cost replay produces true and records three charged adversarial activations
   The ledger has 15 assigned adversary units and 448 bit-copy and dispatch units, for a total of 463 model units.
 PASS EasyCrypt: successful and unsuccessful round service chains, early-certificate case, accumulated post-GST bound, and affine closed form
 PASS EasyCrypt: gossip receipt and evidence deadlines, timed decision trace equality, and conditional deadline transfer

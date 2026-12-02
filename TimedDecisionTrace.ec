@@ -47,7 +47,7 @@ apply/hasP; exists m; rewrite present /decision_by session ht validator /=.
 exact (lez_trans a _ _ on_time ab).
 qed.
 
-(* From the measured Stage 7 gossip condition to a same-session receipt
+(* From the measured finite-prefix gossip condition to a same-session receipt
    at the post-GST deadline. Reaching a quorum-triggered local rule still
    requires enough such receipts and a timely honest activation. *)
 lemma post_gst_delivery (honest : int -> int -> int list) gst d horizon trace (event : service_mark) p :

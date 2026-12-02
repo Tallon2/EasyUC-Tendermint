@@ -5,9 +5,9 @@ import Bigint.BIA.
    The scheduler receives a receipt with no block contents. *)
 type config = int list * (int * int) list * int list * int * int.
 type request = int * int * int * int * int.
-(* Request tags: 0 = activate(node, stage), 1 = inject(origin, phase, block),
+(* Request tags: 0 = activate(node, action), 1 = inject(origin, phase, block),
    2 = deliver(origin, recipient, phase, block).
-   Activation stages 0..3 mean propose, prevote, precommit, and decide. *)
+   Action codes 0..3 mean propose, prevote, precommit, and decide. *)
 type notice = int * int * int * int.
 (* Notice tags: 0 = idle/rejected, 1 = publication, 2 = delivered,
    3 = direct decision. A publication carries a block to the scheduler. A decision goes to the client. *)
@@ -26,19 +26,19 @@ op choose_block (eligible : int -> bool) (proposals : history) : int option =
   with proposals = e :: rest =>
     if rest = [] || eligible e.`5 then Some e.`5 else choose_block eligible rest.
 
-op event_from_choice (node stage : int) (choice : int option) : event =
+op event_from_choice (node action : int) (choice : int option) : event =
   with choice = None => (-1,0,0,0,0)
-  with choice = Some v => if stage = 3 then decision node v else published node stage v.
+  with choice = Some v => if action = 3 then decision node v else published node action v.
 
-op activation (c : config) (s : history) (node stage : int) : event =
+op activation (c : config) (s : history) (node action : int) : event =
   let stake = stake_at c.`2 in
   if !honest c.`1 (oflist c.`3) node then (-1,0,0,0,0)
-  else if stage = 0 then published node 0 c.`5
+  else if action = 0 then published node 0 c.`5
   else
     let proposals = filter (fun (e : event) => e = delivered c.`4 node 0 e.`5) s in
-    let eligible = if stage = 1 then predT
-      else fun v => (stage = 2 \/ stage = 3) /\ enough c.`1 stake s node (stage - 1) v in
-    event_from_choice node stage (choose_block eligible proposals).
+    let eligible = if action = 1 then predT
+      else fun v => (action = 2 \/ action = 3) /\ enough c.`1 stake s node (action - 1) v in
+    event_from_choice node action (choose_block eligible proposals).
 
 op event_for (c : config) (s : history) (r : request) : event =
   if r.`1 = 0 then activation c s r.`2 r.`4
@@ -252,24 +252,24 @@ proof. by rewrite /record_delivery. qed.
 lemma eval_lookup (e : event): lookup e = (published e.`2 e.`4 e.`5).
 proof. by rewrite /lookup. qed.
 
-lemma eval_choice_empty node stage :
-  event_from_choice node stage None = (-1,0,0,0,0).
+lemma eval_choice_empty node action :
+  event_from_choice node action None = (-1,0,0,0,0).
 proof. done. qed.
 
-lemma eval_choice_some node stage v :
-  event_from_choice node stage (Some v) =
-    (if stage = 3 then decision node v else published node stage v).
+lemma eval_choice_some node action v :
+  event_from_choice node action (Some v) =
+    (if action = 3 then decision node v else published node action v).
 proof. done. qed.
 
-lemma eval_activation c s node stage :
-  activation c s node stage = (let stake = stake_at c.`2 in
+lemma eval_activation c s node action :
+  activation c s node action = (let stake = stake_at c.`2 in
   if !honest c.`1 (oflist c.`3) node then (-1,0,0,0,0)
-  else if stage = 0 then published node 0 c.`5
+  else if action = 0 then published node 0 c.`5
   else
     let proposals = filter (fun (e : event) => e = delivered c.`4 node 0 e.`5) s in
-    let eligible = if stage = 1 then predT
-      else fun v => (stage = 2 \/ stage = 3) /\ enough c.`1 stake s node (stage - 1) v in
-    event_from_choice node stage (choose_block eligible proposals)).
+    let eligible = if action = 1 then predT
+      else fun v => (action = 2 \/ action = 3) /\ enough c.`1 stake s node (action - 1) v in
+    event_from_choice node action (choose_block eligible proposals)).
 proof. by rewrite /activation. qed.
 
 lemma eval_event_for c s r :
