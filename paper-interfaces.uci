@@ -1,0 +1,80 @@
+load TendermintAddressed.
+functionality TendermintAddressed.RealAddressed.
+prover ["Z3"].
+var client : port.
+var owner : port.
+assumption client_env : envport func client.
+assumption owner_env : envport func owner.
+assumption different_ports : owner <> client.
+
+real.
+send client@TendermintAddressed.Client.D.start$func.
+run.
+assert msg_out ((func,1))@TendermintAddressed.Scheduler.A.notify(Wrapped (TimeRead 0))@((adv,2)) ctrl_adv.
+send adv_root_port@_@env_root_port.
+run.
+assert msg_out adv_root_port@_@env_root_port ctrl_env.
+hint / PaperInterfaceDemo.binding_open, AddressedPort.binding_admin, AddressedPort.binding_lookup.
+send client@TendermintAddressed.Client.D.request(PaperInterfaceDemo.open_demo_cmd)$func.
+run.
+assert msg_out ((func,1))@TendermintAddressed.Client.D.observe(Wrapped (SessionReady 10))@client ctrl_env.
+send owner@TendermintAddressed.Client.D.bind_owner(owner,(10,9,0))$func.
+run.
+assert msg_out ((func,1))@TendermintAddressed.Client.D.observe(Denied)@owner ctrl_env.
+send owner@TendermintAddressed.Client.D.request(SubmitFrom (10,9,0) 10 9 42)$func.
+run.
+assert msg_out ((func,1))@TendermintAddressed.Client.D.observe(Denied)@owner ctrl_env.
+send owner@TendermintAddressed.Client.D.submit_candidate(10,9,42)$func.
+run.
+assert msg_out ((func,1))@TendermintAddressed.Client.D.observe(Denied)@owner ctrl_env.
+send client@TendermintAddressed.Client.D.bind_owner(owner,(10,9,0))$func.
+run.
+assert msg_out ((func,1))@TendermintAddressed.Client.D.owner_bound((10,9,0))@client ctrl_env.
+send owner@TendermintAddressed.Client.D.submit_candidate(10,10,42)$func.
+run.
+assert msg_out ((func,1))@TendermintAddressed.Client.D.observe(Denied)@owner ctrl_env.
+hint PaperInterfaceDemo.binding_open / PaperInterfaceDemo.binding_submit.
+send owner@TendermintAddressed.Client.D.submit_candidate(10,9,42)$func.
+run.
+assert msg_out ((func,1))@TendermintAddressed.Scheduler.A.notify(Wrapped (CandidateReceipt 10 9 0 0))@((adv,2)) ctrl_adv.
+hint PaperInterfaceDemo.binding_submit / PaperInterfaceDemo.binding_pulse.
+send ((adv,2))@TendermintAddressed.Scheduler.A.schedule(Activate 10 (Pulse 0))$func.
+run.
+assert msg_out ((func,1))@TendermintAddressed.Scheduler.A.notify(PaperInterfaceDemo.published 0 (0,0,0,42,-1))@((adv,2)) ctrl_adv.
+finish.
+
+ideal.
+send client@TendermintAddressed.Client.D.start$func.
+run.
+assert msg_out ((func,1))@TendermintAddressed.Scheduler.A.notify(Wrapped (TimeRead 0))@((adv,2)) ctrl_adv.
+send adv_root_port@_@env_root_port.
+run.
+assert msg_out adv_root_port@_@env_root_port ctrl_env.
+hint / PaperInterfaceDemo.binding_open, AddressedPort.binding_admin, AddressedPort.binding_lookup.
+send client@TendermintAddressed.Client.D.request(PaperInterfaceDemo.open_demo_cmd)$func.
+run.
+assert msg_out ((func,1))@TendermintAddressed.Client.D.observe(Wrapped (SessionReady 10))@client ctrl_env.
+send owner@TendermintAddressed.Client.D.bind_owner(owner,(10,9,0))$func.
+run.
+assert msg_out ((func,1))@TendermintAddressed.Client.D.observe(Denied)@owner ctrl_env.
+send owner@TendermintAddressed.Client.D.request(SubmitFrom (10,9,0) 10 9 42)$func.
+run.
+assert msg_out ((func,1))@TendermintAddressed.Client.D.observe(Denied)@owner ctrl_env.
+send owner@TendermintAddressed.Client.D.submit_candidate(10,9,42)$func.
+run.
+assert msg_out ((func,1))@TendermintAddressed.Client.D.observe(Denied)@owner ctrl_env.
+send client@TendermintAddressed.Client.D.bind_owner(owner,(10,9,0))$func.
+run.
+assert msg_out ((func,1))@TendermintAddressed.Client.D.owner_bound((10,9,0))@client ctrl_env.
+send owner@TendermintAddressed.Client.D.submit_candidate(10,10,42)$func.
+run.
+assert msg_out ((func,1))@TendermintAddressed.Client.D.observe(Denied)@owner ctrl_env.
+hint PaperInterfaceDemo.binding_open / PaperInterfaceDemo.binding_submit.
+send owner@TendermintAddressed.Client.D.submit_candidate(10,9,42)$func.
+run.
+assert msg_out ((func,1))@TendermintAddressed.Scheduler.A.notify(Wrapped (CandidateReceipt 10 9 0 0))@((adv,2)) ctrl_adv.
+hint PaperInterfaceDemo.binding_submit / PaperInterfaceDemo.binding_pulse.
+send ((adv,2))@TendermintAddressed.Scheduler.A.schedule(Activate 10 (Pulse 0))$func.
+run.
+assert msg_out ((func,1))@TendermintAddressed.Scheduler.A.notify(PaperInterfaceDemo.published 0 (0,0,0,42,-1))@((adv,2)) ctrl_adv.
+finish.

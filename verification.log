@@ -1,9 +1,69 @@
+git-hash: r2026.06-15-g761aaf2
 EasyUC Git Commit 97be532217a1ad4d9d1f010a9323b675a915072d
 PASS EasyCrypt: weighted inclusion-exclusion, strict intersection bound, honest overlap, certificate uniqueness
 PASS EasyCrypt: single honest precommit, authenticated delivery, certified decisions, same-round agreement, replay idempotence
-PASS EasyUC: type and unit checking
-PASS EasyUC: all 52 interpreter assertions
+PASS EasyUC: original same-round model passes type and unit checking
+PASS EasyUC: original same-round demo, 52 interpreter assertions
   Voters: weights (3,2,2,2); Byzantine voter 3; quorum weight > 6.
   Honest node 1: weight 3 before and after a replay; weight 5 is insufficient; weight 7 enables Decide(1,42).
   Honest nodes 0 and 2 also emit Decide for block 42 (certificate weights 9 and 7).
   Byzantine equivocation is accepted under its own identity; unpublished delivery and repeat honest precommit are rejected.
+PASS EasyCrypt: real/ideal single-step equivalence and adaptive single-round transcript and view-distribution equality
+  Weighted same-round agreement proves the ideal decision guard cannot suppress a legal real decision.
+PASS EasyUC: real validators, ideal functionality, and simulator pass type and unit checking
+PASS EasyUC: paired real/ideal demo, 34 interpreter assertions
+  Candidate 42 is absent from the startup receipt and first appears in the honest proposal.
+  A guessed unpublished record and a forged honest publication are rejected.
+  Both worlds decide block 42 after weight seven arrives; a replay does not create quorum.
+PASS EasyCrypt: retained locks, certified earlier PoLC, and agreement across any rounds of one height
+PASS EasyCrypt: cross-round decision guard, adaptive transcript equality, and view-distribution equality
+PASS EasyCrypt: 38 commands and expected notices in each world, covering rounds 0, 1, and 2
+PASS EasyCrypt: concrete interpreter rewrite equations derived from the checked transitions
+PASS EasyUC: multi-round real, ideal, and simulator unit checking
+PASS EasyUC: multi-round paired routing, 80 interpreter assertions
+  A round-0 lock survives round advance and nil; a conflicting proposal and an unsupported valid-round are rejected.
+  A lagging node catches up and accepts a proposal only after matching old prevotes arrive.
+  Both worlds decide block 42 using a round-0 certificate while the deciding node is in round 2.
+PASS EasyCrypt: timed session simulation, shared-clock authority, session isolation, and finite GEXEC output equality
+PASS EasyCrypt: 54 commands and expected notices in each world across two interleaved sessions
+PASS EasyCrypt: shared-clock interpreter equations derived from the checked transitions
+PASS EasyUC: shared-clock real, ideal, and simulator unit checking
+PASS EasyUC: shared-clock paired routing, 134 interpreter assertions
+  Both sessions read one global clock but have independent starts, generations, and authenticated records.
+  The three timer phases gate nil prevote, nil precommit, and ordinary round advance.
+  The other session independently decides block 77; the shared clock remains at 6.
+PASS EasyCrypt: addressed delivery, immutable records, authenticated forwarding, trace projection, and addressed GEXEC equality
+PASS EasyCrypt: 37 addressed commands and expected outputs in each world
+PASS EasyCrypt: addressed interpreter equations derived from the checked transitions
+PASS EasyUC: addressed real, ideal, and simulator unit checking
+PASS EasyUC: addressed paired routing, 84 interpreter assertions
+  Wrong session, height, recipient, unissued IDs, and raw-payload delivery attempts are refused.
+  Forwarding preserves the original sender and payload. Replays and fresh forwarding IDs still count by sender.
+  Both worlds decide block 42 and observe the same shared time.
+PASS EasyCrypt: separate environment, adversary, and auxiliary activations; relay simulation; and equal context output distributions
+  Read-only auxiliary clock access, direct decision routing, and activation-to-wire trace projection and count.
+PASS EasyCrypt: both external-context runs use 16 wire calls over 22 activations, decide block 42, and then halt with true
+PASS EasyCrypt: run-time private candidate queues, value-independent receipts, and finite GEXEC equality
+PASS EasyCrypt: matching receipt-only prefixes for candidates 42 and 99 in both worlds
+  The wrong height and corrupted owner are refused. An invalid input receives the same kind of receipt.
+  The first valid candidate is exposed at proposal publication; the later candidate remains queued.
+PASS EasyCrypt: configured validity, owner-only activation, exact timers, service-trace agreement, and GEXEC equality
+PASS EasyCrypt: 26 interface commands in each world, including bound input, a timed nil prevote, and a decision
+  Both worlds supply the same evidence for the finite-prefix gossip condition.
+PASS EasyCrypt: registration authority and application-port binding provenance
+PASS EasyUC: bound application ports, private receipt routing, and owner activation, 20 interpreter assertions
+PASS EasyCrypt: Algorithm 1 guard correspondence for locked prevotes, block precommits, decisions, and exact timeout rules
+PASS EasyCrypt: port-bound inputs, silent dispatch, boundary view equality, and routed GEXEC distribution equality
+PASS EasyCrypt: conditional GEXEC and view transfer for an external runtime with matching activation cuts
+PASS EasyCrypt: 12 external turns over 36 dispatch steps in each world, with matching views and final true bit
+  The run checks input ownership, receipt routing, and a read of the shared clock by an auxiliary session.
+  Explicit self-delivery is isolated as an Algorithm 1 timing correspondence obligation.
+PASS EasyCrypt: priced simulator erasure, one A call per adversarial activation, and linear frame-copy overhead
+PASS EasyCrypt: history and queue growth, selector length, channel appends, and bounded local resource charges
+PASS EasyCrypt: costed GEXEC projects to the real output distribution and the stated cost families have polynomial bounds
+PASS EasyCrypt: stage-8 replay produces true and records three charged adversarial activations
+  The ledger has 15 assigned adversary units and 448 bit-copy and dispatch units, for a total of 463 model units.
+PASS EasyCrypt: successful and unsuccessful round service chains, early-certificate case, accumulated post-GST bound, and affine closed form
+PASS EasyCrypt: gossip receipt and evidence deadlines, timed decision trace equality, and conditional deadline transfer
+PASS EasyCrypt: paper bound example 151, empty failure window 28, and matching timed decisions in both worlds
+  On-time gossip alone leaves validator 2 undecided. Activating it at time 2 completes all three honest decisions for block 42.

@@ -1,0 +1,523 @@
+load TendermintSharedClock.
+functionality TendermintSharedClock.RealGlobal.
+prover [""].
+var client : port.
+assumption client_env : envport func client.
+
+real.
+send client@TendermintSharedClock.Client.D.start$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(TimeRead 0)@((adv,2)) ctrl_adv.
+hint / SharedClockRoute.clock_route_01.
+send adv_root_port@_@env_root_port.
+run.
+assert msg_out adv_root_port@_@env_root_port ctrl_env.
+send client@TendermintSharedClock.Client.D.request(NewSession 10 (legacy_config [0;3;1;2] [(0,5);(3,2);(1,1);(2,1)] [3] 42))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Client.D.observe(SessionReady 10)@client ctrl_env.
+hint SharedClockRoute.clock_route_01 / SharedClockRoute.clock_route_02.
+send client@TendermintSharedClock.Client.D.request(NewSession 20 (legacy_config [0;3;1;2] [(0,5);(3,2);(1,1);(2,1)] [3] 77))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Client.D.observe(SessionReady 20)@client ctrl_env.
+hint SharedClockRoute.clock_route_02 / SharedClockRoute.clock_route_03.
+send client@TendermintSharedClock.Client.D.request(NewSession 10 (legacy_config [0;3;1;2] [(0,5);(3,2);(1,1);(2,1)] [3] 99))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Client.D.observe(Refused)@client ctrl_env.
+hint SharedClockRoute.clock_route_03 / SharedClockRoute.clock_route_04.
+send client@TendermintSharedClock.Client.D.request(ReadClock)$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Client.D.observe(TimeRead 0)@client ctrl_env.
+hint SharedClockRoute.clock_route_04 / SharedClockRoute.clock_route_05.
+send env_root_port@_@adv_root_port.
+run.
+assert msg_out env_root_port@_@adv_root_port ctrl_adv.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (Drive (Prevote 0 0 (-1))))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Protocol (0,0,0,0,0,0)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_05 / SharedClockRoute.clock_route_06.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (Wake (0,0,0) 0))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Stale (0,0,0) 0))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_06 / SharedClockRoute.clock_route_07.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (Drive (Propose 0 0)))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Protocol (1,0,0,0,42,-1)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_07 / SharedClockRoute.clock_route_08.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 20 (DeliverFrom 10 0 (0,0,0,42,-1)))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 20 (Protocol (0,0,0,0,0,0)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_08 / SharedClockRoute.clock_route_09.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 20 (DeliverFrom 20 0 (0,0,0,42,-1)))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 20 (Protocol (0,0,0,0,0,0)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_09 / SharedClockRoute.clock_route_10.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (Arm (0,0,0)))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Armed (0,0,0) 0))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_10 / SharedClockRoute.clock_route_11.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (Arm (0,0,0)))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Protocol (0,0,0,0,0,0)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_11 / SharedClockRoute.clock_route_12.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (Wake (0,0,0) 0))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Remaining (0,0,0) 0))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_12 / SharedClockRoute.clock_route_13.
+send adv_root_port@_@env_root_port.
+run.
+assert msg_out adv_root_port@_@env_root_port ctrl_env.
+send client@TendermintSharedClock.Client.D.request(Tick)$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Client.D.observe(TimeAdvanced 1)@client ctrl_env.
+hint SharedClockRoute.clock_route_13 / SharedClockRoute.clock_route_14.
+send env_root_port@_@adv_root_port.
+run.
+assert msg_out env_root_port@_@adv_root_port ctrl_adv.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(ReadShared)$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(TimeRead 1)@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_14 / SharedClockRoute.clock_route_15.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 20 (Arm (0,0,0)))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 20 (Armed (0,0,0) 0))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_15 / SharedClockRoute.clock_route_16.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (Wake (0,0,0) 0))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Protocol (1,0,0,1,-1,-1)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_16 / SharedClockRoute.clock_route_17.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 20 (Wake (0,0,0) 0))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 20 (Remaining (0,0,0) 0))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_17 / SharedClockRoute.clock_route_18.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (Wake (0,0,0) 0))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Stale (0,0,0) 0))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_18 / SharedClockRoute.clock_route_19.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 20 (Drive (Propose 0 0)))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 20 (Protocol (1,0,0,0,77,-1)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_19 / SharedClockRoute.clock_route_20.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 20 (DeliverFrom 20 0 (0,0,0,77,-1)))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 20 (Protocol (2,0,0,0,0,0)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_20 / SharedClockRoute.clock_route_21.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 20 (Drive (Prevote 0 0 77)))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 20 (Protocol (1,0,0,1,77,-1)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_21 / SharedClockRoute.clock_route_22.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 20 (Wake (0,0,0) 0))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 20 (Stale (0,0,0) 0))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_22 / SharedClockRoute.clock_route_23.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (DeliverFrom 10 0 (0,0,1,-1,-1)))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Protocol (2,0,0,0,0,0)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_23 / SharedClockRoute.clock_route_24.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (Drive (Inject (3,0,1,99,-1))))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Protocol (1,3,0,1,99,-1)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_24 / SharedClockRoute.clock_route_25.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (DeliverFrom 10 0 (3,0,1,99,-1)))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Protocol (2,0,0,0,0,0)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_25 / SharedClockRoute.clock_route_26.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (Drive (Precommit 0 0 (-1))))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Protocol (0,0,0,0,0,0)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_26 / SharedClockRoute.clock_route_27.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (Arm (0,0,1)))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Armed (0,0,1) 1))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_27 / SharedClockRoute.clock_route_28.
+send adv_root_port@_@env_root_port.
+run.
+assert msg_out adv_root_port@_@env_root_port ctrl_env.
+send client@TendermintSharedClock.Client.D.request(Tick)$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Client.D.observe(TimeAdvanced 2)@client ctrl_env.
+hint SharedClockRoute.clock_route_28 / SharedClockRoute.clock_route_29.
+send env_root_port@_@adv_root_port.
+run.
+assert msg_out env_root_port@_@adv_root_port ctrl_adv.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (Wake (0,0,1) 1))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Remaining (0,0,1) 1))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_29 / SharedClockRoute.clock_route_30.
+send adv_root_port@_@env_root_port.
+run.
+assert msg_out adv_root_port@_@env_root_port ctrl_env.
+send client@TendermintSharedClock.Client.D.request(Tick)$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Client.D.observe(TimeAdvanced 3)@client ctrl_env.
+hint SharedClockRoute.clock_route_30 / SharedClockRoute.clock_route_31.
+send env_root_port@_@adv_root_port.
+run.
+assert msg_out env_root_port@_@adv_root_port ctrl_adv.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (Wake (0,0,1) 1))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Protocol (1,0,0,2,-1,-1)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_31 / SharedClockRoute.clock_route_32.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (DeliverFrom 10 0 (0,0,2,-1,-1)))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Protocol (2,0,0,0,0,0)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_32 / SharedClockRoute.clock_route_33.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (Drive (Inject (3,0,2,99,-1))))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Protocol (1,3,0,2,99,-1)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_33 / SharedClockRoute.clock_route_34.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (DeliverFrom 10 0 (3,0,2,99,-1)))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Protocol (2,0,0,0,0,0)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_34 / SharedClockRoute.clock_route_35.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (Drive (Advance 0 1)))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Protocol (0,0,0,0,0,0)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_35 / SharedClockRoute.clock_route_36.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (Arm (0,0,2)))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Armed (0,0,2) 2))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_36 / SharedClockRoute.clock_route_37.
+send adv_root_port@_@env_root_port.
+run.
+assert msg_out adv_root_port@_@env_root_port ctrl_env.
+send client@TendermintSharedClock.Client.D.request(Tick)$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Client.D.observe(TimeAdvanced 4)@client ctrl_env.
+hint SharedClockRoute.clock_route_37 / SharedClockRoute.clock_route_38.
+send client@TendermintSharedClock.Client.D.request(Tick)$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Client.D.observe(TimeAdvanced 5)@client ctrl_env.
+hint SharedClockRoute.clock_route_38 / SharedClockRoute.clock_route_39.
+send env_root_port@_@adv_root_port.
+run.
+assert msg_out env_root_port@_@adv_root_port ctrl_adv.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (Wake (0,0,2) 2))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Remaining (0,0,2) 2))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_39 / SharedClockRoute.clock_route_40.
+send adv_root_port@_@env_root_port.
+run.
+assert msg_out adv_root_port@_@env_root_port ctrl_env.
+send client@TendermintSharedClock.Client.D.request(Tick)$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Client.D.observe(TimeAdvanced 6)@client ctrl_env.
+hint SharedClockRoute.clock_route_40 / SharedClockRoute.clock_route_41.
+send env_root_port@_@adv_root_port.
+run.
+assert msg_out env_root_port@_@adv_root_port ctrl_adv.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (Wake (0,0,2) 2))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Protocol (5,0,1,0,0,0)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_41 / SharedClockRoute.clock_route_42.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (Wake (0,0,2) 2))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Stale (0,0,2) 2))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_42 / SharedClockRoute.clock_route_43.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (Arm (0,1,0)))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Armed (0,1,0) 3))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_43 / SharedClockRoute.clock_route_44.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (Wake (0,1,0) 0))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Stale (0,1,0) 0))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_44 / SharedClockRoute.clock_route_45.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (Wake (0,1,0) 3))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Remaining (0,1,0) 3))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_45 / SharedClockRoute.clock_route_46.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 20 (Drive (Inject (3,0,1,77,-1))))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 20 (Protocol (1,3,0,1,77,-1)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_46 / SharedClockRoute.clock_route_47.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 20 (DeliverFrom 20 0 (0,0,1,77,-1)))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 20 (Protocol (2,0,0,0,0,0)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_47 / SharedClockRoute.clock_route_48.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 20 (DeliverFrom 20 0 (3,0,1,77,-1)))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 20 (Protocol (2,0,0,0,0,0)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_48 / SharedClockRoute.clock_route_49.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 20 (Drive (Precommit 0 0 77)))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 20 (Protocol (1,0,0,2,77,-1)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_49 / SharedClockRoute.clock_route_50.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 20 (Drive (Inject (3,0,2,77,-1))))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 20 (Protocol (1,3,0,2,77,-1)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_50 / SharedClockRoute.clock_route_51.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 20 (DeliverFrom 20 0 (0,0,2,77,-1)))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 20 (Protocol (2,0,0,0,0,0)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_51 / SharedClockRoute.clock_route_52.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 20 (DeliverFrom 20 0 (3,0,2,77,-1)))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 20 (Protocol (2,0,0,0,0,0)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_52 / SharedClockRoute.clock_route_53.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 20 (Drive (TryDecide 0 0 77)))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Client.D.observe(SessionNotice 20 (Protocol (3,0,0,0,77,0)))@client ctrl_env.
+hint SharedClockRoute.clock_route_53 / SharedClockRoute.clock_route_54.
+send client@TendermintSharedClock.Client.D.request(ReadClock)$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Client.D.observe(TimeRead 6)@client ctrl_env.
+hint SharedClockRoute.clock_route_54 /.
+finish.
+
+ideal.
+send client@TendermintSharedClock.Client.D.start$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(TimeRead 0)@((adv,2)) ctrl_adv.
+hint / SharedClockRoute.clock_route_01.
+send adv_root_port@_@env_root_port.
+run.
+assert msg_out adv_root_port@_@env_root_port ctrl_env.
+send client@TendermintSharedClock.Client.D.request(NewSession 10 (legacy_config [0;3;1;2] [(0,5);(3,2);(1,1);(2,1)] [3] 42))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Client.D.observe(SessionReady 10)@client ctrl_env.
+hint SharedClockRoute.clock_route_01 / SharedClockRoute.clock_route_02.
+send client@TendermintSharedClock.Client.D.request(NewSession 20 (legacy_config [0;3;1;2] [(0,5);(3,2);(1,1);(2,1)] [3] 77))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Client.D.observe(SessionReady 20)@client ctrl_env.
+hint SharedClockRoute.clock_route_02 / SharedClockRoute.clock_route_03.
+send client@TendermintSharedClock.Client.D.request(NewSession 10 (legacy_config [0;3;1;2] [(0,5);(3,2);(1,1);(2,1)] [3] 99))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Client.D.observe(Refused)@client ctrl_env.
+hint SharedClockRoute.clock_route_03 / SharedClockRoute.clock_route_04.
+send client@TendermintSharedClock.Client.D.request(ReadClock)$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Client.D.observe(TimeRead 0)@client ctrl_env.
+hint SharedClockRoute.clock_route_04 / SharedClockRoute.clock_route_05.
+send env_root_port@_@adv_root_port.
+run.
+assert msg_out env_root_port@_@adv_root_port ctrl_adv.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (Drive (Prevote 0 0 (-1))))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Protocol (0,0,0,0,0,0)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_05 / SharedClockRoute.clock_route_06.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (Wake (0,0,0) 0))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Stale (0,0,0) 0))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_06 / SharedClockRoute.clock_route_07.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (Drive (Propose 0 0)))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Protocol (1,0,0,0,42,-1)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_07 / SharedClockRoute.clock_route_08.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 20 (DeliverFrom 10 0 (0,0,0,42,-1)))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 20 (Protocol (0,0,0,0,0,0)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_08 / SharedClockRoute.clock_route_09.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 20 (DeliverFrom 20 0 (0,0,0,42,-1)))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 20 (Protocol (0,0,0,0,0,0)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_09 / SharedClockRoute.clock_route_10.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (Arm (0,0,0)))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Armed (0,0,0) 0))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_10 / SharedClockRoute.clock_route_11.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (Arm (0,0,0)))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Protocol (0,0,0,0,0,0)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_11 / SharedClockRoute.clock_route_12.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (Wake (0,0,0) 0))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Remaining (0,0,0) 0))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_12 / SharedClockRoute.clock_route_13.
+send adv_root_port@_@env_root_port.
+run.
+assert msg_out adv_root_port@_@env_root_port ctrl_env.
+send client@TendermintSharedClock.Client.D.request(Tick)$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Client.D.observe(TimeAdvanced 1)@client ctrl_env.
+hint SharedClockRoute.clock_route_13 / SharedClockRoute.clock_route_14.
+send env_root_port@_@adv_root_port.
+run.
+assert msg_out env_root_port@_@adv_root_port ctrl_adv.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(ReadShared)$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(TimeRead 1)@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_14 / SharedClockRoute.clock_route_15.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 20 (Arm (0,0,0)))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 20 (Armed (0,0,0) 0))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_15 / SharedClockRoute.clock_route_16.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (Wake (0,0,0) 0))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Protocol (1,0,0,1,-1,-1)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_16 / SharedClockRoute.clock_route_17.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 20 (Wake (0,0,0) 0))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 20 (Remaining (0,0,0) 0))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_17 / SharedClockRoute.clock_route_18.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (Wake (0,0,0) 0))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Stale (0,0,0) 0))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_18 / SharedClockRoute.clock_route_19.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 20 (Drive (Propose 0 0)))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 20 (Protocol (1,0,0,0,77,-1)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_19 / SharedClockRoute.clock_route_20.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 20 (DeliverFrom 20 0 (0,0,0,77,-1)))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 20 (Protocol (2,0,0,0,0,0)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_20 / SharedClockRoute.clock_route_21.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 20 (Drive (Prevote 0 0 77)))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 20 (Protocol (1,0,0,1,77,-1)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_21 / SharedClockRoute.clock_route_22.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 20 (Wake (0,0,0) 0))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 20 (Stale (0,0,0) 0))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_22 / SharedClockRoute.clock_route_23.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (DeliverFrom 10 0 (0,0,1,-1,-1)))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Protocol (2,0,0,0,0,0)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_23 / SharedClockRoute.clock_route_24.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (Drive (Inject (3,0,1,99,-1))))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Protocol (1,3,0,1,99,-1)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_24 / SharedClockRoute.clock_route_25.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (DeliverFrom 10 0 (3,0,1,99,-1)))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Protocol (2,0,0,0,0,0)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_25 / SharedClockRoute.clock_route_26.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (Drive (Precommit 0 0 (-1))))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Protocol (0,0,0,0,0,0)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_26 / SharedClockRoute.clock_route_27.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (Arm (0,0,1)))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Armed (0,0,1) 1))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_27 / SharedClockRoute.clock_route_28.
+send adv_root_port@_@env_root_port.
+run.
+assert msg_out adv_root_port@_@env_root_port ctrl_env.
+send client@TendermintSharedClock.Client.D.request(Tick)$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Client.D.observe(TimeAdvanced 2)@client ctrl_env.
+hint SharedClockRoute.clock_route_28 / SharedClockRoute.clock_route_29.
+send env_root_port@_@adv_root_port.
+run.
+assert msg_out env_root_port@_@adv_root_port ctrl_adv.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (Wake (0,0,1) 1))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Remaining (0,0,1) 1))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_29 / SharedClockRoute.clock_route_30.
+send adv_root_port@_@env_root_port.
+run.
+assert msg_out adv_root_port@_@env_root_port ctrl_env.
+send client@TendermintSharedClock.Client.D.request(Tick)$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Client.D.observe(TimeAdvanced 3)@client ctrl_env.
+hint SharedClockRoute.clock_route_30 / SharedClockRoute.clock_route_31.
+send env_root_port@_@adv_root_port.
+run.
+assert msg_out env_root_port@_@adv_root_port ctrl_adv.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (Wake (0,0,1) 1))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Protocol (1,0,0,2,-1,-1)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_31 / SharedClockRoute.clock_route_32.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (DeliverFrom 10 0 (0,0,2,-1,-1)))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Protocol (2,0,0,0,0,0)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_32 / SharedClockRoute.clock_route_33.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (Drive (Inject (3,0,2,99,-1))))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Protocol (1,3,0,2,99,-1)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_33 / SharedClockRoute.clock_route_34.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (DeliverFrom 10 0 (3,0,2,99,-1)))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Protocol (2,0,0,0,0,0)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_34 / SharedClockRoute.clock_route_35.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (Drive (Advance 0 1)))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Protocol (0,0,0,0,0,0)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_35 / SharedClockRoute.clock_route_36.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (Arm (0,0,2)))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Armed (0,0,2) 2))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_36 / SharedClockRoute.clock_route_37.
+send adv_root_port@_@env_root_port.
+run.
+assert msg_out adv_root_port@_@env_root_port ctrl_env.
+send client@TendermintSharedClock.Client.D.request(Tick)$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Client.D.observe(TimeAdvanced 4)@client ctrl_env.
+hint SharedClockRoute.clock_route_37 / SharedClockRoute.clock_route_38.
+send client@TendermintSharedClock.Client.D.request(Tick)$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Client.D.observe(TimeAdvanced 5)@client ctrl_env.
+hint SharedClockRoute.clock_route_38 / SharedClockRoute.clock_route_39.
+send env_root_port@_@adv_root_port.
+run.
+assert msg_out env_root_port@_@adv_root_port ctrl_adv.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (Wake (0,0,2) 2))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Remaining (0,0,2) 2))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_39 / SharedClockRoute.clock_route_40.
+send adv_root_port@_@env_root_port.
+run.
+assert msg_out adv_root_port@_@env_root_port ctrl_env.
+send client@TendermintSharedClock.Client.D.request(Tick)$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Client.D.observe(TimeAdvanced 6)@client ctrl_env.
+hint SharedClockRoute.clock_route_40 / SharedClockRoute.clock_route_41.
+send env_root_port@_@adv_root_port.
+run.
+assert msg_out env_root_port@_@adv_root_port ctrl_adv.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (Wake (0,0,2) 2))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Protocol (5,0,1,0,0,0)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_41 / SharedClockRoute.clock_route_42.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (Wake (0,0,2) 2))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Stale (0,0,2) 2))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_42 / SharedClockRoute.clock_route_43.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (Arm (0,1,0)))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Armed (0,1,0) 3))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_43 / SharedClockRoute.clock_route_44.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (Wake (0,1,0) 0))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Stale (0,1,0) 0))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_44 / SharedClockRoute.clock_route_45.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 10 (Wake (0,1,0) 3))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 10 (Remaining (0,1,0) 3))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_45 / SharedClockRoute.clock_route_46.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 20 (Drive (Inject (3,0,1,77,-1))))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 20 (Protocol (1,3,0,1,77,-1)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_46 / SharedClockRoute.clock_route_47.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 20 (DeliverFrom 20 0 (0,0,1,77,-1)))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 20 (Protocol (2,0,0,0,0,0)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_47 / SharedClockRoute.clock_route_48.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 20 (DeliverFrom 20 0 (3,0,1,77,-1)))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 20 (Protocol (2,0,0,0,0,0)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_48 / SharedClockRoute.clock_route_49.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 20 (Drive (Precommit 0 0 77)))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 20 (Protocol (1,0,0,2,77,-1)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_49 / SharedClockRoute.clock_route_50.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 20 (Drive (Inject (3,0,2,77,-1))))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 20 (Protocol (1,3,0,2,77,-1)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_50 / SharedClockRoute.clock_route_51.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 20 (DeliverFrom 20 0 (0,0,2,77,-1)))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 20 (Protocol (2,0,0,0,0,0)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_51 / SharedClockRoute.clock_route_52.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 20 (DeliverFrom 20 0 (3,0,2,77,-1)))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Scheduler.A.notify(SessionNotice 20 (Protocol (2,0,0,0,0,0)))@((adv,2)) ctrl_adv.
+hint SharedClockRoute.clock_route_52 / SharedClockRoute.clock_route_53.
+send ((adv,2))@TendermintSharedClock.Scheduler.A.schedule(InSession 20 (Drive (TryDecide 0 0 77)))$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Client.D.observe(SessionNotice 20 (Protocol (3,0,0,0,77,0)))@client ctrl_env.
+hint SharedClockRoute.clock_route_53 / SharedClockRoute.clock_route_54.
+send client@TendermintSharedClock.Client.D.request(ReadClock)$func.
+run.
+assert msg_out ((func,1))@TendermintSharedClock.Client.D.observe(TimeRead 6)@client ctrl_env.
+hint SharedClockRoute.clock_route_54 /.
+finish.

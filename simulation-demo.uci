@@ -1,0 +1,132 @@
+load TendermintSimulation.
+functionality TendermintSimulation.RealRound.
+prover [""].
+hint / RoundSimulation.simulation_eval, SingleRound.round_eval.
+var client : port.
+assumption client_env : envport func client.
+
+real.
+send client@TendermintSimulation.Client.D.start([0;1;2;3],[(0,5);(1,1);(2,1);(3,2)],[3],0,42)$func.
+run.
+assert msg_out ((func,1))@TendermintSimulation.Scheduler.A.notify((4,0,0,0))@((adv,2)) ctrl_adv.
+
+(* Before publication, a guessed block is neither deliverable nor forgeable. *)
+send ((adv,2))@TendermintSimulation.Scheduler.A.schedule((2,0,1,0,42))$func.
+run.
+assert msg_out ((func,1))@TendermintSimulation.Scheduler.A.notify((0,0,0,0))@((adv,2)) ctrl_adv.
+send ((adv,2))@TendermintSimulation.Scheduler.A.schedule((1,0,0,0,42))$func.
+run.
+assert msg_out ((func,1))@TendermintSimulation.Scheduler.A.notify((0,0,0,0))@((adv,2)) ctrl_adv.
+
+(* The honest leader reveals its candidate only when activated to propose. *)
+send ((adv,2))@TendermintSimulation.Scheduler.A.schedule((0,0,0,0,0))$func.
+run.
+assert msg_out ((func,1))@TendermintSimulation.Scheduler.A.notify((1,0,0,42))@((adv,2)) ctrl_adv.
+send ((adv,2))@TendermintSimulation.Scheduler.A.schedule((2,0,0,0,42))$func.
+run.
+assert msg_out ((func,1))@TendermintSimulation.Scheduler.A.notify((2,0,0,0))@((adv,2)) ctrl_adv.
+send ((adv,2))@TendermintSimulation.Scheduler.A.schedule((0,0,0,1,0))$func.
+run.
+assert msg_out ((func,1))@TendermintSimulation.Scheduler.A.notify((1,0,1,42))@((adv,2)) ctrl_adv.
+
+(* Byzantine origin 3 may publish conflicting votes under its own identity. *)
+send ((adv,2))@TendermintSimulation.Scheduler.A.schedule((1,3,0,1,42))$func.
+run.
+assert msg_out ((func,1))@TendermintSimulation.Scheduler.A.notify((1,3,1,42))@((adv,2)) ctrl_adv.
+send ((adv,2))@TendermintSimulation.Scheduler.A.schedule((1,3,0,1,99))$func.
+run.
+assert msg_out ((func,1))@TendermintSimulation.Scheduler.A.notify((1,3,1,99))@((adv,2)) ctrl_adv.
+send ((adv,2))@TendermintSimulation.Scheduler.A.schedule((2,0,0,1,42))$func.
+run.
+assert msg_out ((func,1))@TendermintSimulation.Scheduler.A.notify((2,0,0,0))@((adv,2)) ctrl_adv.
+send ((adv,2))@TendermintSimulation.Scheduler.A.schedule((2,3,0,1,42))$func.
+run.
+assert msg_out ((func,1))@TendermintSimulation.Scheduler.A.notify((2,0,0,0))@((adv,2)) ctrl_adv.
+send ((adv,2))@TendermintSimulation.Scheduler.A.schedule((0,0,0,2,0))$func.
+run.
+assert msg_out ((func,1))@TendermintSimulation.Scheduler.A.notify((1,0,2,42))@((adv,2)) ctrl_adv.
+
+(* A replay of the weight-five precommit adds no weight. *)
+send ((adv,2))@TendermintSimulation.Scheduler.A.schedule((2,0,0,2,42))$func.
+run.
+assert msg_out ((func,1))@TendermintSimulation.Scheduler.A.notify((2,0,0,0))@((adv,2)) ctrl_adv.
+send ((adv,2))@TendermintSimulation.Scheduler.A.schedule((2,0,0,2,42))$func.
+run.
+assert msg_out ((func,1))@TendermintSimulation.Scheduler.A.notify((2,0,0,0))@((adv,2)) ctrl_adv.
+send ((adv,2))@TendermintSimulation.Scheduler.A.schedule((0,0,0,3,0))$func.
+run.
+assert msg_out ((func,1))@TendermintSimulation.Scheduler.A.notify((0,0,0,0))@((adv,2)) ctrl_adv.
+send ((adv,2))@TendermintSimulation.Scheduler.A.schedule((1,3,0,2,42))$func.
+run.
+assert msg_out ((func,1))@TendermintSimulation.Scheduler.A.notify((1,3,2,42))@((adv,2)) ctrl_adv.
+send ((adv,2))@TendermintSimulation.Scheduler.A.schedule((2,3,0,2,42))$func.
+run.
+assert msg_out ((func,1))@TendermintSimulation.Scheduler.A.notify((2,0,0,0))@((adv,2)) ctrl_adv.
+send ((adv,2))@TendermintSimulation.Scheduler.A.schedule((0,0,0,3,0))$func.
+run.
+assert msg_out ((func,1))@TendermintSimulation.Client.D.decide(0,42)@client ctrl_env.
+
+finish.
+
+ideal.
+send client@TendermintSimulation.Client.D.start([0;1;2;3],[(0,5);(1,1);(2,1);(3,2)],[3],0,42)$func.
+run.
+assert msg_out ((func,1))@TendermintSimulation.Scheduler.A.notify((4,0,0,0))@((adv,2)) ctrl_adv.
+
+(* Before publication, a guessed block is neither deliverable nor forgeable. *)
+send ((adv,2))@TendermintSimulation.Scheduler.A.schedule((2,0,1,0,42))$func.
+run.
+assert msg_out ((func,1))@TendermintSimulation.Scheduler.A.notify((0,0,0,0))@((adv,2)) ctrl_adv.
+send ((adv,2))@TendermintSimulation.Scheduler.A.schedule((1,0,0,0,42))$func.
+run.
+assert msg_out ((func,1))@TendermintSimulation.Scheduler.A.notify((0,0,0,0))@((adv,2)) ctrl_adv.
+
+(* The honest leader reveals its candidate only when activated to propose. *)
+send ((adv,2))@TendermintSimulation.Scheduler.A.schedule((0,0,0,0,0))$func.
+run.
+assert msg_out ((func,1))@TendermintSimulation.Scheduler.A.notify((1,0,0,42))@((adv,2)) ctrl_adv.
+send ((adv,2))@TendermintSimulation.Scheduler.A.schedule((2,0,0,0,42))$func.
+run.
+assert msg_out ((func,1))@TendermintSimulation.Scheduler.A.notify((2,0,0,0))@((adv,2)) ctrl_adv.
+send ((adv,2))@TendermintSimulation.Scheduler.A.schedule((0,0,0,1,0))$func.
+run.
+assert msg_out ((func,1))@TendermintSimulation.Scheduler.A.notify((1,0,1,42))@((adv,2)) ctrl_adv.
+
+(* Byzantine origin 3 may publish conflicting votes under its own identity. *)
+send ((adv,2))@TendermintSimulation.Scheduler.A.schedule((1,3,0,1,42))$func.
+run.
+assert msg_out ((func,1))@TendermintSimulation.Scheduler.A.notify((1,3,1,42))@((adv,2)) ctrl_adv.
+send ((adv,2))@TendermintSimulation.Scheduler.A.schedule((1,3,0,1,99))$func.
+run.
+assert msg_out ((func,1))@TendermintSimulation.Scheduler.A.notify((1,3,1,99))@((adv,2)) ctrl_adv.
+send ((adv,2))@TendermintSimulation.Scheduler.A.schedule((2,0,0,1,42))$func.
+run.
+assert msg_out ((func,1))@TendermintSimulation.Scheduler.A.notify((2,0,0,0))@((adv,2)) ctrl_adv.
+send ((adv,2))@TendermintSimulation.Scheduler.A.schedule((2,3,0,1,42))$func.
+run.
+assert msg_out ((func,1))@TendermintSimulation.Scheduler.A.notify((2,0,0,0))@((adv,2)) ctrl_adv.
+send ((adv,2))@TendermintSimulation.Scheduler.A.schedule((0,0,0,2,0))$func.
+run.
+assert msg_out ((func,1))@TendermintSimulation.Scheduler.A.notify((1,0,2,42))@((adv,2)) ctrl_adv.
+
+(* A replay of the weight-five precommit adds no weight. *)
+send ((adv,2))@TendermintSimulation.Scheduler.A.schedule((2,0,0,2,42))$func.
+run.
+assert msg_out ((func,1))@TendermintSimulation.Scheduler.A.notify((2,0,0,0))@((adv,2)) ctrl_adv.
+send ((adv,2))@TendermintSimulation.Scheduler.A.schedule((2,0,0,2,42))$func.
+run.
+assert msg_out ((func,1))@TendermintSimulation.Scheduler.A.notify((2,0,0,0))@((adv,2)) ctrl_adv.
+send ((adv,2))@TendermintSimulation.Scheduler.A.schedule((0,0,0,3,0))$func.
+run.
+assert msg_out ((func,1))@TendermintSimulation.Scheduler.A.notify((0,0,0,0))@((adv,2)) ctrl_adv.
+send ((adv,2))@TendermintSimulation.Scheduler.A.schedule((1,3,0,2,42))$func.
+run.
+assert msg_out ((func,1))@TendermintSimulation.Scheduler.A.notify((1,3,2,42))@((adv,2)) ctrl_adv.
+send ((adv,2))@TendermintSimulation.Scheduler.A.schedule((2,3,0,2,42))$func.
+run.
+assert msg_out ((func,1))@TendermintSimulation.Scheduler.A.notify((2,0,0,0))@((adv,2)) ctrl_adv.
+send ((adv,2))@TendermintSimulation.Scheduler.A.schedule((0,0,0,3,0))$func.
+run.
+assert msg_out ((func,1))@TendermintSimulation.Client.D.decide(0,42)@client ctrl_env.
+
+finish.
