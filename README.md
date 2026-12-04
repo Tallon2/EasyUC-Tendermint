@@ -1,8 +1,11 @@
 # Tendermint Real–Ideal Equivalence Proofs
 
-## Single Round at a Fixed Height
-
-The single-round model builds on weighted quorums and same-round agreement to prove that **real and ideal executions at a fixed height have identical observable traces**. The number of validators, their positive integer voting weights, and the static corruption set are parameters. The total corrupted weight must be strictly below one third of the total voting weight.
+This artifact uses EasyCrypt and EasyUC to verify a weighted, multi-round
+model of Tendermint. Each consensus session runs at a fixed height, and
+concurrent sessions share a reference clock. Validator weights are positive
+integers, and static Byzantine voting weight is strictly below one third of
+the total. The proofs cover cross-round agreement, real–ideal equivalence in
+the port model, and conditional post-GST termination.
 
 ## Reproducing the Checks
 
@@ -14,37 +17,14 @@ EASYUC_DSL_DIR=/absolute/path/to/EasyUC/uc-dsl bash ./verify.sh
 
 The script looks for `easycrypt` on `PATH` by default. It first looks for `ucdsl` under `$EASYUC_DSL_DIR/bin` and then on `PATH`. Use `EASYCRYPT` or `UCDSL` to override either executable path. See [verification.log](verification.log) for the recorded verification results.
 
-## Models and Proofs
-
-| File | Purpose |
-| --- | --- |
-| [WeightedQuorum.ec](WeightedQuorum.ec) | Weighted quorum intersection, honest overlap, and certificate uniqueness. |
-| [SingleRound.ec](SingleRound.ec) | Authenticated delivery, vote deduplication, decision certificates, and same-round agreement. |
-| [RoundSimulation.ec](RoundSimulation.ec) | Real and ideal transitions, simulator forwarding, and the observation experiment. |
-| [TendermintSimulation.uc](TendermintSimulation.uc) | Connects both transition systems to EasyUC through client, scheduler, ideal control, and simulator interfaces. |
-| [simulation-demo.uci](simulation-demo.uci) | Runs the same four-node trace in both worlds and checks notifications and direct decision outputs. |
-| [TendermintRound.uc](TendermintRound.uc) and [demo.uci](demo.uci) | Original same-round agreement model and demonstration, also invoked by the verification script. |
-
-At initialization, the honest proposer's client submits a candidate directly. The scheduler receives a receipt containing only the proposer identifier. An activation selects a node and an operation, and the local rules choose the block based on the candidate or the evidence already delivered. A corrupted party can inject records only under its own static identity. Delivery refers to an authenticated published record by the public handle `(origin, phase, block)`. The real execution maintains a separate channel registry. The ideal execution looks up records in the functionality's history and checks a decision for consistency with values already output. The simulator forwards scheduling commands and public notifications. The ideal functionality sends decisions directly to the client.
-
-The proof establishes three results:
-
-1. `channel_matches` shows that both worlds accept the same deliveries whenever the real channel registry is the publication projection of the protocol history.
-2. `guard_unreachable` uses weighted same-round agreement to show that the extra ideal guard never blocks a legal real decision. `round_step_equivalence` then shows that the same input produces equal outputs and preserves the relation between successor states.
-3. `round_experiment_equivalence` proves trace equality for any nonnegative step budget and any policy that uses the full observable history to choose the next action or stop. Fixing the environment's and adversary's random tapes makes the policy deterministic. With identically distributed tapes, this pointwise result gives the view-distribution equality checked by `round_view_distribution` and implies equal distributions for any distinguishing bit computed from the view.
-
-### Single-Round Demonstration
-
-The paired demonstration uses weights `(5,1,1,2)`, with node 3 corrupted. Both worlds first return a receipt without revealing the candidate. They reject delivery of an unpublished proposal and injection under an honest identity. When activated, the proposer publishes block `42`. Node 0 still cannot decide after receiving the same weight-5 precommit twice. A matching vote that the corrupted party publishes under its own identity brings the total to 7 and lets node 0 decide `42`.
-
-The single-round equivalence theorem concerns an abstract experiment with one session, one candidate, and block votes only. It uses the original voting and decision rules. The EasyUC demonstration checks client ports and message routing. The paper's full `GEXEC` result also needs cross-round locks, `nil`, timeouts, the shared clock, and interleaved external sessions, together with a correspondence between the abstract executor and the paper's GUC semantics.
-
 ## Multiple Rounds at a Fixed Height
 
 The multi-round model retains weighted quorums and covers arbitrary rounds and legal event sequences at one height. An honest node's local history records the rounds it entered, votes, authenticated records it received, and valid-value evidence. A non-`nil` precommit represents a local lock on a block. Round changes and `nil` votes preserve existing block locks. Authenticated messages from higher rounds can trigger a round jump. Older proposals and certificates remain available for delayed delivery and decisions.
 
 | File | Purpose |
 | --- | --- |
+| [WeightedQuorum.ec](WeightedQuorum.ec) | Weighted quorum intersection, honest overlap, and certificate uniqueness. |
+| [SingleRound.ec](SingleRound.ec) | Foundational lemmas for authenticated delivery, vote deduplication, decision certificates, and agreement within a round. |
 | [MultiRound.ec](MultiRound.ec) | Defines multi-round transitions and proves the lock guard, authenticated evidence properties, and agreement across arbitrary rounds. |
 | [MultiRoundSimulation.ec](MultiRoundSimulation.ec) | Relates the channel registry to the ideal history and proves that the extra ideal guard preserves legal decisions and that multi-round views have equal distributions. |
 | [TendermintMultiRound.uc](TendermintMultiRound.uc) | Executable interfaces for the real protocol, ideal functionality, and simulator. Client decisions identify the certificate round. |
@@ -53,7 +33,7 @@ The multi-round model retains weighted quorums and covers arbitrary rounds and l
 
 `lock_requires_earlier_quorum` shows that if an honest node precommits block `v` and later prevotes for a different block `w`, there must have been a prevote quorum for `w` at or after the lock round and strictly before the new prevote round. `commit_blocks_conflicting_prevotes` uses strong induction on the conflicting round. Honest overlap between weighted quorums forces the presumed conflicting certificate to depend on an earlier conflict, which the induction rules out. `cross_round_agreement` uses this result to compare any two decision certificates. `multi_view_distribution` applies it to the ideal decision guard and the two worlds' observation distributions.
 
-In the demonstration, node 0 locks `42` in round 0. In round 1, it rejects `99` and rejects a proposal for `99` with an unsupported claim of a proof of lock change (PoLC) from an earlier round. Another node jumps ahead after receiving higher-round messages and can vote for `42` using the earlier PoLC once the delayed prevote quorum arrives. After a `nil` precommit, node 0 enters round 2 and can still decide `42` using the round-0 certificate. A repeated decision is rejected. The verification script runs the single-round and multi-round checks.
+In the demonstration, node 0 locks `42` in round 0. In round 1, it rejects `99` and rejects a proposal for `99` with an unsupported claim of a proof of lock change (PoLC) from an earlier round. Another node jumps ahead after receiving higher-round messages and can vote for `42` using the earlier PoLC once the delayed prevote quorum arrives. After a `nil` precommit, node 0 enters round 2 and can still decide `42` using the round-0 certificate. A repeated decision is rejected.
 
 This model proves safety and abstract interaction equivalence at a fixed height. Abstract scheduling triggers round changes and `nil` votes subject to certificate thresholds or higher-round participation thresholds. The detailed timer lifecycle is omitted. Local histories encode state, proposers rotate in configuration order, the candidate is shared and fixed, and blocks are nonnegative integers. The diagnostic interface reports round changes and PoLC recognition. The shared clock, precise scheduling, and interleaved sessions are handled by the models below.
 
